@@ -23,6 +23,7 @@ const EXCLUDE = [
   /^vendor(\/|$)/,
   /^build(\/|$)/,
   /^tools(\/|$)/,
+  /^tests(\/|$)/,
   /^nbproject(\/|$)/,
   /(^|\/)\.DS_Store$/,
   /\.map$/,

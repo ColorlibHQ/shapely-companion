@@ -102,9 +102,13 @@ function shapely_companion_add_default_widgets() {
  * Lookup order:
  * 1. A post of this type tagged with the _shapely_companion_demo meta key
  *    holding $key -- anything this importer created from 1.2.14 on.
- * 2. A post with the slug the importer gives it (sanitize_title() of the
- *    title), which is what earlier versions produced, so their pages and
- *    posts are adopted and tagged rather than duplicated.
+ * 2. A published post with the slug the importer gives it (sanitize_title()
+ *    of the title), which is what earlier versions produced, so their pages
+ *    and posts are adopted and tagged rather than duplicated.
+ *
+ * Step 2 ignores unpublished posts. Anyone who can write a draft can give it
+ * one of these slugs, and publishing it here would skip the review that the
+ * publish_posts capability exists for. It also keeps a private page private.
  *
  * Trashed posts are ignored: the owner deleted them, so a fresh one is made.
  * get_page_by_title() is deliberately not used; it was deprecated in 6.2.
@@ -140,10 +144,25 @@ function shapely_companion_get_or_create_demo_post( $key, $postarr ) {
 	$id = $tagged ? (int) $tagged[0] : 0;
 
 	if ( ! $id && '' !== $slug ) {
-		$by_slug = get_page_by_path( $slug, OBJECT, $post_type );
-		if ( $by_slug && in_array( $by_slug->post_status, $statuses, true ) ) {
-			$id = (int) $by_slug->ID;
-		}
+		// Not get_page_by_path(): it ignores the status, so a draft that shares
+		// the slug could hide the published post.
+		$by_slug = get_posts(
+			array(
+				'post_type'              => $post_type,
+				'post_status'            => 'publish',
+				'name'                   => $slug,
+				'post_parent'            => 0,
+				'posts_per_page'         => 1,
+				'orderby'                => 'ID',
+				'order'                  => 'ASC',
+				'fields'                 => 'ids',
+				'no_found_rows'          => true,
+				'update_post_term_cache' => false,
+				'update_post_meta_cache' => false,
+			)
+		);
+
+		$id = $by_slug ? (int) $by_slug[0] : 0;
 	}
 
 	if ( $id ) {
