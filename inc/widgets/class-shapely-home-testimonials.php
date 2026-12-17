@@ -53,6 +53,7 @@ class Shapely_Home_Testimonials extends WP_Widget {
 			'post_type'           => 'jetpack-testimonial',
 			'posts_per_page'      => $limit,
 			'ignore_sticky_posts' => 1,
+			'has_password'        => false, // Its image would show without the password, next to a password form.
 		);
 
 		$testimonial_query = new WP_Query( $testimonial_args );

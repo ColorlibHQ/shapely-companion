@@ -62,10 +62,13 @@ class Shapely_Home_Portfolio extends WP_Widget {
 			</div>
 			<?php
 
+			// WordPress protects only the content of a password-protected project.
+			// Its image and custom link would be shown here without the password.
 			$portfolio_args = array(
 				'post_type'           => 'jetpack-portfolio',
 				'posts_per_page'      => absint( $instance['postsnumber'] ),
 				'ignore_sticky_posts' => 1,
+				'has_password'        => false,
 			);
 
 			if ( 0 != $instance['category'] ) {
