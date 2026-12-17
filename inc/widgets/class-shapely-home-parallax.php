@@ -246,15 +246,21 @@ class Shapely_Home_Parallax extends WP_Widget {
 	 * @return array Updated safe values to be saved.
 	 */
 	public function update( $new_instance, $old_instance ) {
-		$instance                  = array();
-		$allowed_tags              = wp_kses_allowed_html( 'post' );
-		$allowed_tags['iframe']    = array(
-			'width'           => array(),
-			'height'          => array(),
-			'src'             => array(),
-			'frameborder'     => array(),
-			'allowfullscreen' => array(),
-		);
+		$instance     = array();
+		$allowed_tags = wp_kses_allowed_html( 'post' );
+
+		// Same rule as post content: only users WordPress trusts with raw HTML may
+		// embed a page from another site. widget() still prints saved iframes.
+		if ( current_user_can( 'unfiltered_html' ) ) {
+			$allowed_tags['iframe'] = array(
+				'width'           => array(),
+				'height'          => array(),
+				'src'             => array(),
+				'frameborder'     => array(),
+				'allowfullscreen' => array(),
+			);
+		}
+
 		$instance['title']         = ( ! empty( $new_instance['title'] ) ) ? wp_kses_post( $new_instance['title'] ) : '';
 		$instance['image_src']     = ( ! empty( $new_instance['image_src'] ) ) ? esc_url_raw( $new_instance['image_src'] ) : '';
 		$instance['image_pos']     = ( ! empty( $new_instance['image_pos'] ) ) ? esc_html( $new_instance['image_pos'] ) : '';
