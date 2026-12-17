@@ -4,7 +4,7 @@ Tags: woocommerce, widgets, demo, companion, one page
 Requires at least: 6.4
 Requires PHP: 7.4
 Tested up to: 7.2
-Stable tag: 1.2.15
+Stable tag: 1.2.16
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -52,6 +52,12 @@ Currently it works only with Shapely theme.
 You can still use Shapely theme without this plugin but you won't be able to import demo content and use theme specific widgets that you see on front page of theme demo.
 
 == Changelog ==
+
+= 1.2.16 =
+* Security: the Video widget's background script now treats video and placeholder addresses as plain text. Before, someone who could write posts but not use raw HTML could run a script on a page that also showed an uploaded video.
+* Security: Import Demo Content no longer publishes an existing draft, pending or private post whose address matches a demo page or post. It creates its own instead.
+* The Parallax widget keeps an iframe only when the person saving it may use unfiltered HTML, the same rule WordPress applies to posts. Iframes you already saved still show until someone without that permission saves the widget.
+* The Portfolio and Testimonial widgets leave out password-protected items. Their images and links were visible without the password.
 
 = 1.2.15 =
 * Cleared the remaining errors reported by the WordPress Plugin Check tool. Your widgets output the same markup as before.
@@ -167,6 +173,9 @@ You can still use Shapely theme without this plugin but you won't be able to imp
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.2.16 =
+Security release. Closes a way for people who can write posts to run a script on pages with an uploaded background video, and stops Import Demo Content publishing drafts. Updating is recommended for all sites.
 
 = 1.2.14 =
 Fixes a fatal error in the Recent Posts widget on sites without posts, stops Import Demo Content creating duplicate pages and posts, and restores widget icons with current Shapely versions.
