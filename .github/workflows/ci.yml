@@ -89,6 +89,9 @@ jobs:
       - name: Version consistency
         run: npm run version:check
 
+      - name: Video script tests
+        run: npm test
+
   build:
     name: Build plugin archive
     runs-on: ubuntu-latest
