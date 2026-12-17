@@ -1,6 +1,6 @@
 {
   "name": "shapely-companion",
-  "version": "1.2.15",
+  "version": "1.2.16",
   "description": "Build and lint tooling for the Shapely Companion WordPress plugin.",
   "homepage": "https://colorlib.com/wp/themes/shapely/",
   "author": "Colorlib",
@@ -15,6 +15,7 @@
     "node": ">=20"
   },
   "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
     "lint": "npm-run-all --continue-on-error --parallel lint:js lint:css lint:php",
     "lint:js": "eslint assets/js",
     "lint:css": "stylelint assets/css/admin.css",
@@ -35,6 +36,8 @@
     "archiver": "^8.0.0",
     "eslint": "^10.8.0",
     "globals": "^17.9.0",
+    "jquery": "^3.7.1",
+    "jsdom": "^31.3.0",
     "npm-run-all2": "^9.0.3",
     "sharp": "^0.35.3",
     "stylelint": "^17.14.1",

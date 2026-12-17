@@ -5,6 +5,11 @@
  *
  *  Made by Ilya Makarov
  *  Under MIT License
+ *
+ *  Modified for Shapely Companion 1.2.16: the poster and the video sources are
+ *  built as DOM elements, not as HTML strings. The paths come from the
+ *  data-vide-bg attribute of any element on the page, so they are not trusted.
+ *  jquery.vide.min.js has the same change; tests/vide.test.mjs checks both.
  */
 !(function(root, factory) {
   if (typeof define === 'function' && define.amd) {
@@ -172,10 +177,20 @@
       callback(this.src);
     };
 
-    $('<img src="' + path + '.gif">').on('load', onLoad);
-    $('<img src="' + path + '.jpg">').on('load', onLoad);
-    $('<img src="' + path + '.jpeg">').on('load', onLoad);
-    $('<img src="' + path + '.png">').on('load', onLoad);
+    $.each(['.gif', '.jpg', '.jpeg', '.png'], function(i, extension) {
+      $('<img>').on('load', onLoad).attr('src', path + extension);
+    });
+  }
+
+  /**
+   * Create a source element for a video
+   * @private
+   * @param {String} src
+   * @param {String} type
+   * @returns {JQuery}
+   */
+  function createSource(src, type) {
+    return $('<source>').attr({ src: src, type: type });
   }
 
   /**
@@ -232,7 +247,6 @@
     var vide = this;
     var path = vide.path;
     var poster = path;
-    var sources = '';
     var $element = vide.$element;
     var settings = vide.settings;
     var position = parsePosition(settings.position);
@@ -291,26 +305,26 @@
 
     $element.prepend($wrapper);
 
+    $video = vide.$video = $('<video>');
+
     if (typeof path === 'object') {
       if (path.mp4) {
-        sources += '<source src="' + path.mp4 + '.mp4" type="video/mp4">';
+        $video.append(createSource(path.mp4 + '.mp4', 'video/mp4'));
       }
 
       if (path.webm) {
-        sources += '<source src="' + path.webm + '.webm" type="video/webm">';
+        $video.append(createSource(path.webm + '.webm', 'video/webm'));
       }
 
       if (path.ogv) {
-        sources += '<source src="' + path.ogv + '.ogv" type="video/ogg">';
+        $video.append(createSource(path.ogv + '.ogv', 'video/ogg'));
       }
-
-      $video = vide.$video = $('<video>' + sources + '</video>');
     } else {
-      $video = vide.$video = $('<video>' +
-        '<source src="' + path + '.mp4" type="video/mp4">' +
-        '<source src="' + path + '.webm" type="video/webm">' +
-        '<source src="' + path + '.ogv" type="video/ogg">' +
-        '</video>');
+      $video.append(
+        createSource(path + '.mp4', 'video/mp4'),
+        createSource(path + '.webm', 'video/webm'),
+        createSource(path + '.ogv', 'video/ogg')
+      );
     }
 
     // https://github.com/VodkaBears/Vide/issues/110
